@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLIMEY — Boutique</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00ff6a;
+    --green-dark: #00cc55;
+    --green-glow: rgba(0,255,106,0.35);
+    --green-dim: #1aff7a33;
+    --bg: #0d0d0d;
+    --card-bg: #111111;
+    --card-border: #1e2a1e;
+    --text: #e8f5e8;
+    --muted: #6b7c6b;
+    --discord: #5865f2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== BACKGROUND ========== */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 60%, rgba(0,60,20,0.55) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(0,40,15,0.4) 0%, transparent 60%),
+      #0d0d0d;
+    pointer-events: none;
+  }
+
+  .city-silhouette {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 55%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.18;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23003310' d='M0 400V200l40 0V160l20 0V120l20 0V80l20 0V60l40 0V80l20 0V40l40 0V80l20 0V60l20 0V40l20 0V20l20 0V40l20 0V20l20 0V0l20 0V20l20 0V40l20 0V60l40 0V80l20 0V100l20 0V80l20 0V60l20 0V40l20 0V20l20 0V40l20 0V60l40 0V80l20 0V100l20 0V80l20 0V60l40 0V80l20 0V60l20 0V40l20 0V20l20 0V0l20 0V20l20 0V40l20 0V60l20 0V80l20 0V100l40 0V80l20 0V60l20 0V40l20 0V60l20 0V80l20 0V100l40 0V80l20 0V60l20 0V40l20 0V60l40 0V80l20 0V100l20 0V80l20 0V60l20 0V40l20 0V20l20 0V0l20 0V20l20 0V40l20 0V60l20 0V400z'/%3E%3C/svg%3E") no-repeat bottom center / cover;
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--green);
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatUp var(--dur) var(--delay) infinite ease-in;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(0) scale(1); }
+    20% { opacity: 0.6; }
+    80% { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-300px) scale(0.3); }
+  }
+
+  /* ========== NAVBAR ========== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1a2a1a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 52px;
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--green);
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px var(--green-glow), 0 0 40px var(--green-glow);
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-logo::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    border-radius: 2px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-balance {
+    background: #181818;
+    border: 1px solid #2a3a2a;
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .btn-social {
+    background: #181818;
+    border: 1px solid #2a3a2a;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .btn-social:hover { background: #222; }
+  .btn-social::before {
+    content: '📊';
+    font-size: 12px;
+  }
+
+  .btn-discord {
+    background: var(--discord);
+    border: none;
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .btn-discord:hover { background: #4752c4; box-shadow: 0 0 14px rgba(88,101,242,0.4); }
+  .btn-discord::before { content: '🎮'; font-size: 12px; }
+
+  /* ========== TABS ========== */
+  .tabs {
+    background: rgba(8,8,8,0.9);
+    border-bottom: 1px solid #141a14;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 4px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .tab {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 14px 18px;
+    cursor: pointer;
+    position: relative;
+    border: none;
+    background: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--green);
+    text-shadow: 0 0 12px var(--green-glow);
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .tab-icon { font-size: 14px; }
+
+  .tabs-right {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 14px 0 14px 16px;
+    transition: color 0.2s;
+  }
+  .tabs-right:hover { color: var(--green); }
+
+  /* ========== MAIN CONTENT ========== */
+  main {
+    position: relative;
+    z-index: 10;
+    padding: 32px 28px;
+    min-height: calc(100vh - 105px);
+  }
+
+  /* ========== SECTION TITLE ========== */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-title .icon {
+    font-size: 22px;
+    color: var(--green);
+    filter: drop-shadow(0 0 8px var(--green));
+  }
+  .section-title h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    color: white;
+    text-shadow: 0 0 30px rgba(255,255,255,0.1);
+  }
+  .section-title h1 span {
+    color: var(--green);
+    text-shadow: 0 0 20px var(--green-glow);
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, #1e3a1e 0%, transparent 100%);
+  }
+
+  /* ========== PRODUCT GRID ========== */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+  }
+
+  /* ========== PRODUCT CARD ========== */
+  .card {
+    background: linear-gradient(135deg, #111a11 0%, #0e150e 100%);
+    border: 1px solid #1e2e1e;
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.2s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green-glow), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover {
+    border-color: #2a4a2a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,255,106,0.08), 0 0 0 1px rgba(0,255,106,0.05);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: white;
+  }
+
+  .badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+  .badge-street { color: var(--green); border-color: var(--green); background: rgba(0,255,106,0.06); }
+  .badge-premium { color: #ffd700; border-color: #ffd700; background: rgba(255,215,0,0.06); }
+  .badge-vip { color: #ff6b9d; border-color: #ff6b9d; background: rgba(255,107,157,0.06); }
+  .badge-free { color: #5bf5ff; border-color: #5bf5ff; background: rgba(91,245,255,0.06); }
+
+  /* ========== ITEMS LIST ========== */
+  .items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid #1a221a;
+  }
+  .item-row:last-child { border-bottom: none; }
+
+  .item-emoji { font-size: 16px; min-width: 22px; text-align: center; }
+  .item-name {
+    flex: 1;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: #b8c8b8;
+  }
+  .item-qty {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--green);
+    letter-spacing: 1px;
+  }
+
+  /* ========== CARD FOOTER ========== */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: white;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .price sup {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    vertical-align: super;
+    color: #8aaa8a;
+  }
+  .price-free {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: #5bf5ff;
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px rgba(91,245,255,0.4);
+  }
+
+  .btn-buy {
+    background: var(--green);
+    color: #000;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-buy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.15s;
+  }
+  .btn-buy:hover {
+    background: #00ff80;
+    box-shadow: 0 0 20px rgba(0,255,106,0.5), 0 4px 12px rgba(0,0,0,0.4);
+    transform: scale(1.03);
+  }
+  .btn-buy:active { transform: scale(0.97); }
+
+  .btn-claim {
+    background: transparent;
+    color: #5bf5ff;
+    border: 1px solid #5bf5ff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-claim:hover {
+    background: rgba(91,245,255,0.1);
+    box-shadow: 0 0 16px rgba(91,245,255,0.3);
+  }
+
+  /* ========== SLIMEY LOGO (hero) ========== */
+  .hero-logo {
+    position: fixed;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+    width: 55vw;
+    max-width: 700px;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 60px rgba(0,180,60,0.3));
+    animation: heroFloat 6s ease-in-out infinite;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(-50%) rotate(-1deg); }
+    50% { transform: translateY(calc(-50% - 12px)) rotate(1deg); }
+  }
+
+  /* ========== TOAST ========== */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #0d1f0d;
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    padding: 14px 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--green);
+    z-index: 999;
+    box-shadow: 0 0 24px rgba(0,255,106,0.2);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ========== TAB CONTENT ========== */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ========== SCROLLBAR ========== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #1e3a1e; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green-dark); }
+
+  /* ========== ANIMATIONS ========== */
+  .card {
+    animation: fadeInUp 0.4s ease both;
+  }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========== SLIMEY SVG LOGO ========== */
+  .slimey-drip {
+    fill: url(#slimeGrad);
+    filter: drop-shadow(0 4px 20px rgba(0,200,70,0.4));
+  }
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-layer"></div>
+<div class="city-silhouette"></div>
+<div class="particles" id="particles"></div>
+
+<!-- Hero logo (SVG slime text) -->
+<div class="hero-logo" aria-hidden="true">
+  <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="slimeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:#22ff6a"/>
+        <stop offset="40%" style="stop-color:#00cc44"/>
+        <stop offset="100%" style="stop-color:#004d1a"/>
+      </linearGradient>
+      <filter id="slimeShadow">
+        <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#001a08" flood-opacity="0.7"/>
+      </filter>
+    </defs>
+    <text x="50%" y="65%" dominant-baseline="middle" text-anchor="middle"
+      font-family="'Bebas Neue', Impact, sans-serif"
+      font-size="200"
+      fill="url(#slimeGrad)"
+      filter="url(#slimeShadow)"
+      letter-spacing="8">SLIMEY</text>
+    <!-- Drip shapes -->
+    <ellipse cx="108" cy="310" rx="8" ry="22" fill="#00cc44" opacity="0.9"/>
+    <ellipse cx="108" cy="334" rx="6" ry="8" fill="#00aa33" opacity="0.8"/>
+    <ellipse cx="210" cy="305" rx="7" ry="30" fill="#00cc44" opacity="0.85"/>
+    <ellipse cx="210" cy="337" rx="5" ry="10" fill="#009922" opacity="0.7"/>
+    <ellipse cx="340" cy="312" rx="9" ry="24" fill="#11dd55" opacity="0.9"/>
+    <ellipse cx="475" cy="308" rx="7" ry="26" fill="#00cc44" opacity="0.85"/>
+    <ellipse cx="475" cy="336" rx="5" ry="9" fill="#009922" opacity="0.7"/>
+    <ellipse cx="590" cy="305" rx="8" ry="32" fill="#00cc44" opacity="0.9"/>
+    <ellipse cx="590" cy="339" rx="6" ry="11" fill="#007718" opacity="0.75"/>
+  </svg>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+  <div class="nav-logo">SLIMEY</div>
+  <div class="nav-right">
+    <button class="btn-balance">€ 0.00</button>
+    <button class="btn-social">SOCIAL MEDIA</button>
+    <button class="btn-discord">DISCORD</button>
+  </div>
+</nav>
+
+<!-- ===== TABS ===== -->
+<div class="tabs">
+  <button class="tab active" data-tab="accueil">ACCUEIL</button>
+  <button class="tab" data-tab="slimey">
+    <span class="tab-icon">☣</span> SLIMEY PACK
+  </button>
+  <button class="tab" data-tab="demon">
+    <span class="tab-icon">👁</span> DEMON TIME
+  </button>
+  <button class="tab" data-tab="hors">
+    <span class="tab-icon">⚡</span> HORS SLIMEY
+  </button>
+  <div class="tabs-right">⚙</div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<main>
+
+  <!-- ACCUEIL -->
+  <div class="tab-content active" id="tab-accueil">
+    <div class="section-title">
+      <span class="icon">🏠</span>
+      <h1>BIENVENUE SUR <span>SLIMEY</span></h1>
+    </div>
+    <div class="products-grid">
+      <div class="card" onclick="switchTab('slimey')">
+        <div class="card-header">
+          <div class="card-name">SLIMEY PACK</div>
+          <span class="badge badge-premium">PREMIUM</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">🔫</span><span class="item-name">Desert Eagle</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">💊</span><span class="item-name">Medkits</span><span class="item-qty">x3</span></div>
+          <div class="item-row"><span class="item-emoji">🎽</span><span class="item-name">Tenue exclusive</span><span class="item-qty">x1</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">19<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="event.stopPropagation();buyItem('Slimey Pack')">ACHETER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROBBERY PACK -->
+  <div class="tab-content" id="tab-robbery">
+    <div class="section-title">
+      <span class="icon">🗡</span>
+      <h1>ROBBERY <span>PACK</span></h1>
+    </div>
+    <div class="products-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">ROBBERY PACK</div>
+          <span class="badge badge-street">STREET</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">🔫</span><span class="item-name">Glock</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">🔪</span><span class="item-name">Couteau</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">📦</span><span class="item-name">Chargeurs</span><span class="item-qty">x2</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">9<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="buyItem('Robbery Pack')">ACHETER</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">ROBBERY PRO</div>
+          <span class="badge badge-premium">PREMIUM</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">🔫</span><span class="item-name">AK-47</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">🔪</span><span class="item-name">Couteau Karambit</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">📦</span><span class="item-name">Chargeurs</span><span class="item-qty">x4</span></div>
+          <div class="item-row"><span class="item-emoji">🎽</span><span class="item-name">Cagoule</span><span class="item-qty">x1</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">24<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="buyItem('Robbery Pro')">ACHETER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIMEY PACK -->
+  <div class="tab-content" id="tab-slimey">
+    <div class="section-title">
+      <span class="icon">☣</span>
+      <h1>SLIMEY <span>PACK</span></h1>
+    </div>
+    <div class="products-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">SLIMEY PACK</div>
+          <span class="badge badge-premium">PREMIUM</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">🔫</span><span class="item-name">Desert Eagle</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">💊</span><span class="item-name">Medkits</span><span class="item-qty">x3</span></div>
+          <div class="item-row"><span class="item-emoji">🎽</span><span class="item-name">Tenue exclusive</span><span class="item-qty">x1</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">19<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="buyItem('Slimey Pack')">ACHETER</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">SLIMEY VIP</div>
+          <span class="badge badge-vip">VIP</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">👑</span><span class="item-name">Grade VIP</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">🔫</span><span class="item-name">M4A1</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">💰</span><span class="item-name">Cash bonus</span><span class="item-qty">x5000</span></div>
+          <div class="item-row"><span class="item-emoji">🚗</span><span class="item-name">Véhicule spawn</span><span class="item-qty">x1</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">49<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="buyItem('Slimey VIP')">ACHETER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMON TIME -->
+  <div class="tab-content" id="tab-demon">
+    <div class="section-title">
+      <span class="icon">👁</span>
+      <h1>DEMON <span>TIME</span></h1>
+    </div>
+    <div class="products-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">DEMON PACK</div>
+          <span class="badge badge-vip">DARK</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">😈</span><span class="item-name">Grade Demon</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">🔫</span><span class="item-name">Shotgun</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">🖤</span><span class="item-name">Skin exclusif Demon</span><span class="item-qty">x1</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">34<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="buyItem('Demon Pack')">ACHETER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FREE SLIMEY -->
+  <div class="tab-content" id="tab-free">
+    <div class="section-title">
+      <span class="icon">⚡</span>
+      <h1>FREE <span>SLIMEY</span></h1>
+    </div>
+    <div class="products-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">STARTER KIT</div>
+          <span class="badge badge-free">GRATUIT</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">🎁</span><span class="item-name">Kit de départ</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">💰</span><span class="item-name">Cash de départ</span><span class="item-qty">x500</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price-free">GRATUIT</div>
+          <button class="btn-claim" onclick="buyItem('Starter Kit')">RÉCLAMER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HORS SLIMEY -->
+  <div class="tab-content" id="tab-hors">
+    <div class="section-title">
+      <span class="icon">⚡</span>
+      <h1>HORS <span>SLIMEY</span></h1>
+    </div>
+    <div class="products-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">BOOST DISCORD</div>
+          <span class="badge badge-premium">BOOST</span>
+        </div>
+        <div class="items-list">
+          <div class="item-row"><span class="item-emoji">🚀</span><span class="item-name">Rôle booster</span><span class="item-qty">x1</span></div>
+          <div class="item-row"><span class="item-emoji">💎</span><span class="item-name">Avantages exclusifs</span><span class="item-qty">x1</span></div>
+        </div>
+        <div class="card-footer">
+          <div class="price">4<sup>,99€</sup></div>
+          <button class="btn-buy" onclick="buyItem('Boost Discord')">ACHETER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== PARTICLES =====
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.bottom = Math.random() * 20 + 'px';
+    p.style.setProperty('--dur', (4 + Math.random() * 8) + 's');
+    p.style.setProperty('--delay', (Math.random() * 8) + 's');
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    container.appendChild(p);
+  }
+
+  // ===== TABS =====
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    const tabEl = document.querySelector(`.tab[data-tab="${id}"]`);
+    if (tabEl) tabEl.classList.add('active');
+    const content = document.getElementById(`tab-${id}`);
+    if (content) content.classList.add('active');
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  // ===== BUY =====
+  function buyItem(name) {
+    showToast(`✅ ${name} ajouté au panier !`);
+  }
+
+  // ===== TOAST =====
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
